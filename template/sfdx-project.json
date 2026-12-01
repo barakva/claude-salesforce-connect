@@ -1,0 +1,14 @@
+{
+  "packageDirectories": [
+    { "path": "force-app", "default": true },
+    { "path": "optional/edit-tool" },
+    { "path": "optional/feature-rows" },
+    { "path": "optional/useraccesspolicies" },
+    { "path": "server/read-only" },
+    { "path": "server/read-write" }
+  ],
+  "name": "claude-salesforce-connect",
+  "namespace": "",
+  "sfdcLoginUrl": "https://login.salesforce.com",
+  "sourceApiVersion": "66.0"
+}

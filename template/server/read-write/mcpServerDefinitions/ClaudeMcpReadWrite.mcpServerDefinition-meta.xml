@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Claude connector, read and edit. A guarded SOQL tool plus a create/update tool (no delete), both running as the signed-in user. Objects in Claude_MCP_Blocked_Object__mdt and the code floor in ClaudeMcpQueryTool are refused by both tools.</description>
+    <masterLabel>Claude MCP Read Write</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ClaudeMcpQueryTool</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ClaudeMcpQueryTool</operation>
+        </apiDefinition>
+        <toolName>query_salesforce_records</toolName>
+        <toolTitle>Query Salesforce records</toolTitle>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ClaudeMcpRecordTool</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ClaudeMcpRecordTool</operation>
+        </apiDefinition>
+        <toolName>save_salesforce_record</toolName>
+        <toolTitle>Create or update a Salesforce record</toolTitle>
+    </tools>
+</McpServerDefinition>

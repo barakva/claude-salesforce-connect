@@ -1,0 +1,234 @@
+{
+  "version": 1,
+  "note": "Block-list presets for the Path 2 wizard. Source of truth for template/*/customMetadata rows: run python3 tools/generate_rows.py after editing.",
+  "groups": [
+    {
+      "id": "core",
+      "label": "Activities & email core",
+      "help": "Tasks, meetings, emails, activity timelines and recently viewed records, plus Shared Activities relations and activity field history. Always blocked by the code floor; the rows document it.",
+      "locked": true,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "Task",
+          "reason": "Tasks and logged calls, incl. email and call text in Description"
+        },
+        {
+          "name": "Event",
+          "reason": "Meetings and their descriptions"
+        },
+        {
+          "name": "EmailMessage",
+          "reason": "Email subject, body, senders and recipients"
+        },
+        {
+          "name": "ActivityHistory",
+          "reason": "Closed activities timeline (Tasks and Events)"
+        },
+        {
+          "name": "OpenActivity",
+          "reason": "Open activities timeline (Tasks and Events)"
+        },
+        {
+          "name": "RecentlyViewed",
+          "reason": "Records each user viewed recently"
+        }
+      ],
+      "code_only": [
+        "ActivityFieldHistory",
+        "TaskRelation",
+        "TaskWhoRelation",
+        "EventWhoRelation",
+        "LookedUpFromActivity",
+        "EmailStatus",
+        "FieldHistoryArchive"
+      ]
+    },
+    {
+      "id": "relations",
+      "label": "Event & email relations",
+      "help": "Who attended a meeting and who sent or received an email.",
+      "locked": false,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "EventRelation",
+          "reason": "Meeting attendees"
+        },
+        {
+          "name": "AcceptedEventRelation",
+          "reason": "Meeting attendees, accepted view"
+        },
+        {
+          "name": "DeclinedEventRelation",
+          "reason": "Meeting attendees, declined view"
+        },
+        {
+          "name": "UndecidedEventRelation",
+          "reason": "Meeting attendees, undecided view"
+        },
+        {
+          "name": "EmailMessageRelation",
+          "reason": "Email senders and recipients"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "Files & notes",
+      "help": "Files, attachments, notes and classic Documents, the record-page views that list them, and file links. File deliveries, comments and other records that require a blocked file are blocked automatically.",
+      "locked": false,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "ContentVersion",
+          "reason": "File versions and file content"
+        },
+        {
+          "name": "ContentDocument",
+          "reason": "Files, incl. files attached to emails and meetings"
+        },
+        {
+          "name": "ContentDocumentLink",
+          "reason": "Which files are linked to which records, and their sharing"
+        },
+        {
+          "name": "ContentNote",
+          "reason": "Notes content",
+          "may_be_absent": true
+        },
+        {
+          "name": "ContentBody",
+          "reason": "File body"
+        },
+        {
+          "name": "Note",
+          "reason": "Classic notes: title and body"
+        },
+        {
+          "name": "Attachment",
+          "reason": "Classic file attachments"
+        },
+        {
+          "name": "AttachedContentDocument",
+          "reason": "Files list on records, reachable as a subquery"
+        },
+        {
+          "name": "AttachedContentNote",
+          "reason": "Notes list on records, reachable as a subquery",
+          "may_be_absent": true
+        },
+        {
+          "name": "CombinedAttachment",
+          "reason": "Files and attachments list on records, reachable as a subquery"
+        },
+        {
+          "name": "NoteAndAttachment",
+          "reason": "Notes and attachments list on records, reachable as a subquery"
+        },
+        {
+          "name": "Document",
+          "reason": "Classic Documents tab files, incl. file body"
+        }
+      ]
+    },
+    {
+      "id": "list_email",
+      "label": "List email",
+      "help": "Emails sent to a list of recipients. Only check this if your org uses List Email. Recipient records that require a blocked list email are blocked automatically.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "ListEmail",
+          "reason": "List email subject and body"
+        },
+        {
+          "name": "ListEmailSentResult",
+          "reason": "List email send results"
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "label": "Voice calls",
+      "help": "Call records from Service Cloud Voice or a telephony integration. Only check this if your org has the VoiceCall object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "VoiceCall",
+          "reason": "Call records"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "Video calls",
+      "help": "Video call records (Einstein Conversation Insights). Only check this if your org has the VideoCall object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "VideoCall",
+          "reason": "Video call records"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "label": "Chat transcripts",
+      "help": "Legacy Chat transcripts. Only check this if your org has the LiveChatTranscript object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "LiveChatTranscript",
+          "reason": "Chat transcripts"
+        }
+      ]
+    },
+    {
+      "id": "messaging",
+      "label": "Messaging sessions",
+      "help": "Messaging for In-App and Web, WhatsApp, SMS. Only check this if your org has the MessagingSession object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "MessagingSession",
+          "reason": "Messaging sessions with customers"
+        }
+      ]
+    },
+    {
+      "id": "engagement",
+      "label": "Engagement interactions",
+      "help": "Customer engagement records (calls, meetings, messages) from Engagement features. Only check this if your org has the EngagementInteraction object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "EngagementInteraction",
+          "reason": "Customer engagement interactions"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "Every Chatter feed object (FeedItem, AccountFeed, MyObject__Feed, ...) is always blocked.",
+    "The history, field history, share and tag objects of a blocked object (ContentVersionHistory, Call_Note__History, Call_Note__Share) are always blocked.",
+    "An object with a required lookup to a blocked object (a file delivery, a master-detail child) is always blocked.",
+    "A value ending in __ blocks every object and every field of that namespace (managed package).",
+    "Formula fields whose formula reaches a blocked object or namespace are refused."
+  ]
+}

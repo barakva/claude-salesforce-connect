@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Connect Claude to Salesforce</title>
+<meta name="description" content="Answer a few questions and get the right way to connect Claude to your Salesforce org, with a step-by-step checklist. Runs in your browser; nothing is sent anywhere.">
+<style>
+:root {
+  --bg: #f7f7f5; --surface: #ffffff; --text: #1d1d1b; --muted: #5d5d58; --border: #dcdcd6;
+  --accent: #0b5cad; --accent-text: #ffffff; --accent-soft: #e6eef8; --ok: #1f7a3d; --warn: #8a5a00; --warn-soft: #fff4dc;
+  --bad: #a1251b; --code-bg: #f0f0ec; --focus: #0b5cad;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161615; --surface: #1f1f1d; --text: #ecece8; --muted: #a8a8a1; --border: #3a3a36;
+    --accent: #6aa8ec; --accent-text: #0d1b2a; --accent-soft: #1d2b3b; --ok: #6cc98a; --warn: #e3b55b; --warn-soft: #2e2615;
+    --bad: #f08a80; --code-bg: #2a2a27; --focus: #6aa8ec;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161615; --surface: #1f1f1d; --text: #ecece8; --muted: #a8a8a1; --border: #3a3a36;
+  --accent: #6aa8ec; --accent-text: #0d1b2a; --accent-soft: #1d2b3b; --ok: #6cc98a; --warn: #e3b55b; --warn-soft: #2e2615;
+  --bad: #f08a80; --code-bg: #2a2a27; --focus: #6aa8ec;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg); color: var(--text);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+header h1 { font-size: 1.6rem; line-height: 1.25; margin: 8px 0 4px; }
+header p { color: var(--muted); margin: 0 0 20px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+.progress { display: flex; gap: 6px; margin: 0 0 16px; flex-wrap: wrap; }
+.progress span { width: 10px; height: 10px; border-radius: 50%; background: var(--border); }
+.progress span.done { background: var(--accent); }
+.progress span.now { background: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+h2 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 6px; }
+.hint { color: var(--muted); margin: 0 0 14px; font-size: .95rem; }
+.option { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--border);
+  border-radius: 8px; margin: 8px 0; cursor: pointer; background: var(--surface); }
+.option:hover { border-color: var(--accent); }
+.option input { margin-top: 4px; accent-color: var(--accent); }
+.option small { display: block; color: var(--muted); }
+.option.locked { cursor: default; }
+.option code, p code, li code { background: var(--code-bg); padding: 1px 4px; border-radius: 4px; font-size: .9em; word-break: break-word; }
+textarea { width: 100%; min-height: 90px; font: 14px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px; }
+.nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 18px; }
+button { font: inherit; border-radius: 8px; padding: 9px 16px; border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); cursor: pointer; }
+button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button:focus-visible, .option:focus-within, textarea:focus-visible, a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+a { color: var(--accent); }
+.result-path { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0; }
+.why li, .steps li { margin: 4px 0; }
+.note { background: var(--warn-soft); border-left: 3px solid var(--warn); padding: 10px 12px; border-radius: 6px; margin: 12px 0; }
+.err { color: var(--bad); font-size: .9rem; margin: 6px 0 0; }
+.files { margin: 10px 0; padding: 0; list-style: none; }
+.files li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0;
+  border-bottom: 1px solid var(--border); font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; word-break: break-all; }
+.files button { padding: 4px 10px; font-size: .85rem; flex-shrink: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+section + section { margin-top: 22px; }
+footer { color: var(--muted); font-size: .85rem; margin-top: 28px; }
+.sr { position: absolute; left: -9999px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Connect Claude to Salesforce</h1>
+    <p>Answer a few questions. You get the right connection path for your org and a step-by-step checklist. This page runs only in your browser: no tracking, nothing is sent anywhere.</p>
+  </header>
+  <p id="status" class="sr" aria-live="polite"></p>
+  <div id="app" class="card"></div>
+  <footer>
+    <p>Part of <a href="https://github.com/barakva/claude-salesforce-connect">claude-salesforce-connect</a> (MIT). Products change often: check each step against the official pages linked in the guides. Your answers live only in this page's URL, so you can bookmark or share it.</p>
+  </footer>
+</main>
+
+<!-- Block-list presets. Generated from docs/presets.json by tools/generate_rows.py. Do not edit by hand. -->
+<script type="application/json" id="presets">
+{
+  "version": 1,
+  "note": "Block-list presets for the Path 2 wizard. Source of truth for template/*/customMetadata rows: run python3 tools/generate_rows.py after editing.",
+  "groups": [
+    {
+      "id": "core",
+      "label": "Activities & email core",
+      "help": "Tasks, meetings, emails, activity timelines and recently viewed records, plus Shared Activities relations and activity field history. Always blocked by the code floor; the rows document it.",
+      "locked": true,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "Task",
+          "reason": "Tasks and logged calls, incl. email and call text in Description"
+        },
+        {
+          "name": "Event",
+          "reason": "Meetings and their descriptions"
+        },
+        {
+          "name": "EmailMessage",
+          "reason": "Email subject, body, senders and recipients"
+        },
+        {
+          "name": "ActivityHistory",
+          "reason": "Closed activities timeline (Tasks and Events)"
+        },
+        {
+          "name": "OpenActivity",
+          "reason": "Open activities timeline (Tasks and Events)"
+        },
+        {
+          "name": "RecentlyViewed",
+          "reason": "Records each user viewed recently"
+        }
+      ],
+      "code_only": [
+        "ActivityFieldHistory",
+        "TaskRelation",
+        "TaskWhoRelation",
+        "EventWhoRelation",
+        "LookedUpFromActivity",
+        "EmailStatus",
+        "FieldHistoryArchive"
+      ]
+    },
+    {
+      "id": "relations",
+      "label": "Event & email relations",
+      "help": "Who attended a meeting and who sent or received an email.",
+      "locked": false,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "EventRelation",
+          "reason": "Meeting attendees"
+        },
+        {
+          "name": "AcceptedEventRelation",
+          "reason": "Meeting attendees, accepted view"
+        },
+        {
+          "name": "DeclinedEventRelation",
+          "reason": "Meeting attendees, declined view"
+        },
+        {
+          "name": "UndecidedEventRelation",
+          "reason": "Meeting attendees, undecided view"
+        },
+        {
+          "name": "EmailMessageRelation",
+          "reason": "Email senders and recipients"
+        }
+      ]
+    },
+    {
+      "id": "files",
+      "label": "Files & notes",
+      "help": "Files, attachments, notes and classic Documents, the record-page views that list them, and file links. File deliveries, comments and other records that require a blocked file are blocked automatically.",
+      "locked": false,
+      "default": true,
+      "location": "force-app",
+      "objects": [
+        {
+          "name": "ContentVersion",
+          "reason": "File versions and file content"
+        },
+        {
+          "name": "ContentDocument",
+          "reason": "Files, incl. files attached to emails and meetings"
+        },
+        {
+          "name": "ContentDocumentLink",
+          "reason": "Which files are linked to which records, and their sharing"
+        },
+        {
+          "name": "ContentNote",
+          "reason": "Notes content",
+          "may_be_absent": true
+        },
+        {
+          "name": "ContentBody",
+          "reason": "File body"
+        },
+        {
+          "name": "Note",
+          "reason": "Classic notes: title and body"
+        },
+        {
+          "name": "Attachment",
+          "reason": "Classic file attachments"
+        },
+        {
+          "name": "AttachedContentDocument",
+          "reason": "Files list on records, reachable as a subquery"
+        },
+        {
+          "name": "AttachedContentNote",
+          "reason": "Notes list on records, reachable as a subquery",
+          "may_be_absent": true
+        },
+        {
+          "name": "CombinedAttachment",
+          "reason": "Files and attachments list on records, reachable as a subquery"
+        },
+        {
+          "name": "NoteAndAttachment",
+          "reason": "Notes and attachments list on records, reachable as a subquery"
+        },
+        {
+          "name": "Document",
+          "reason": "Classic Documents tab files, incl. file body"
+        }
+      ]
+    },
+    {
+      "id": "list_email",
+      "label": "List email",
+      "help": "Emails sent to a list of recipients. Only check this if your org uses List Email. Recipient records that require a blocked list email are blocked automatically.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "ListEmail",
+          "reason": "List email subject and body"
+        },
+        {
+          "name": "ListEmailSentResult",
+          "reason": "List email send results"
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "label": "Voice calls",
+      "help": "Call records from Service Cloud Voice or a telephony integration. Only check this if your org has the VoiceCall object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "VoiceCall",
+          "reason": "Call records"
+        }
+      ]
+    },
+    {
+      "id": "video",
+      "label": "Video calls",
+      "help": "Video call records (Einstein Conversation Insights). Only check this if your org has the VideoCall object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "VideoCall",
+          "reason": "Video call records"
+        }
+      ]
+    },
+    {
+      "id": "chat",
+      "label": "Chat transcripts",
+      "help": "Legacy Chat transcripts. Only check this if your org has the LiveChatTranscript object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "LiveChatTranscript",
+          "reason": "Chat transcripts"
+        }
+      ]
+    },
+    {
+      "id": "messaging",
+      "label": "Messaging sessions",
+      "help": "Messaging for In-App and Web, WhatsApp, SMS. Only check this if your org has the MessagingSession object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "MessagingSession",
+          "reason": "Messaging sessions with customers"
+        }
+      ]
+    },
+    {
+      "id": "engagement",
+      "label": "Engagement interactions",
+      "help": "Customer engagement records (calls, meetings, messages) from Engagement features. Only check this if your org has the EngagementInteraction object.",
+      "locked": false,
+      "default": false,
+      "location": "optional",
+      "objects": [
+        {
+          "name": "EngagementInteraction",
+          "reason": "Customer engagement interactions"
+        }
+      ]
+    }
+  ],
+  "rules": [
+    "Every Chatter feed object (FeedItem, AccountFeed, MyObject__Feed, ...) is always blocked.",
+    "The history, field history, share and tag objects of a blocked object (ContentVersionHistory, Call_Note__History, Call_Note__Share) are always blocked.",
+    "An object with a required lookup to a blocked object (a file delivery, a master-detail child) is always blocked.",
+    "A value ending in __ blocks every object and every field of that namespace (managed package).",
+    "Formula fields whose formula reaches a blocked object or namespace are refused."
+  ]
+}
+</script>
+
+<!-- Routing rules: first matching "primary" rule wins; every matching "modifier" is added. Tested by tests/test_wizard.py. -->
+<script type="application/json" id="rules">
+{
+  "questions": [
+    { "id": "surface", "options": ["claude_app", "claude_code", "both"] },
+    { "id": "access", "options": ["read", "edit"] },
+    { "id": "hide", "options": ["no", "yes"] },
+    { "id": "edition", "options": ["enterprise", "professional"] },
+    { "id": "approved", "options": ["yes", "no", "unknown"] },
+    { "id": "plan", "options": ["team", "individual"] }
+  ],
+  "primary": [
+    { "id": "edition-cli-only", "when": { "edition": ["professional"] }, "path": "3", "variant": "cli",
+      "why": "Salesforce lists hosted MCP servers only for Enterprise, Performance, Unlimited and Developer Editions. On other editions, use the sf CLI with Claude Code. It needs API access: Professional Edition has it only with the API add-on." },
+    { "id": "claude-code-only", "when": { "surface": ["claude_code"] }, "path": "3", "variant": "cli",
+      "why": "Your people use Claude Code, so the sf CLI path fits best. Need some data hidden from Claude? Deploy the Path 2 custom server and add it to Claude Code instead of using the CLI for data (Path 3 guide, step 8). The sf CLI needs API access: Professional Edition only with the API add-on." },
+    { "id": "hidden-read", "when": { "hide": ["yes"], "access": ["read"] }, "path": "2", "variant": "read-only",
+      "why": "Some data must stay hidden even when the user can see it in Salesforce. Only a custom server with a block list can do that." },
+    { "id": "hidden-edit", "when": { "hide": ["yes"], "access": ["edit"] }, "path": "2", "variant": "read-write",
+      "why": "Some data must stay hidden, and Claude may change records. The custom server's read and edit tools share one block list." },
+    { "id": "read-approved", "when": { "hide": ["no"], "access": ["read"], "approved": ["yes"] }, "path": "1B", "variant": "sobject-reads",
+      "why": "Read-only access with the user's own permissions. The SObject Reads server is GA and needs no approval. On Team or Enterprise, your approved Headless 360 connector also works with dispatch blocked; see the guide." },
+    { "id": "read", "when": { "hide": ["no"], "access": ["read"] }, "path": "1B", "variant": "sobject-reads",
+      "why": "Read-only access with the user's own permissions. The standard SObject Reads server does exactly that and needs no approval." },
+    { "id": "edit-approved", "when": { "hide": ["no"], "access": ["edit"], "approved": ["yes"], "plan": ["team"] }, "path": "1A", "variant": "headless-360",
+      "why": "Salesforce approved your org for Salesforce in Claude, and Claude may change records. Use the directory connector with dispatch set to Needs approval." },
+    { "id": "edit", "when": { "hide": ["no"], "access": ["edit"] }, "path": "1B", "variant": "sobject-mutations",
+      "why": "Claude may read and change records with the user's own permissions. The standard SObject Mutations server can query, create and update (no deletes); set its write tools to Needs approval." }
+  ],
+  "modifiers": [
+    { "id": "both-surfaces", "when": { "surface": ["both"] }, "add": "3",
+      "why": "You also use Claude Code: add the sf CLI path for admins and developers. Most orgs end up with both." },
+    { "id": "cli-no-block-list", "when": { "hide": ["yes"], "surface": ["both"] },
+      "why": "Path 3 has no block list: admins in Claude Code see everything their sf user can see, incl. the data you hide from business users." },
+    { "id": "edition-business-users", "when": { "edition": ["professional"], "surface": ["claude_app", "both"] },
+      "why": "Business users in the Claude app: there is no supported path on this edition, because Salesforce offers hosted MCP servers only on Enterprise, Unlimited, Performance and Developer Editions. Path 3 is for admins in Claude Code. It needs API access: Professional Edition only with the API add-on; Starter, Essentials and Group have no API access." },
+    { "id": "edition-no-block-list", "when": { "hide": ["yes"], "edition": ["professional"] },
+      "why": "No path on this edition can hide objects the user can see: Path 3 has no block list. Limit what the sf user can read instead." },
+    { "id": "individual-plan", "when": { "plan": ["individual"] }, "note": "individual",
+      "why": "On an individual plan (Free, Pro, Max or Ultra), each person adds a custom connector under Customize → Connectors (the Salesforce (Beta) directory setup needs an organization Owner). Org-wide tool blocking is not available, so each person sets tool permissions. The Free plan allows one custom connector." }
+  ]
+}
+</script>
+
+<!-- Core logic: no DOM access, so tests can run it in Node. -->
+<script id="core">
+"use strict";
+var Core = (function () {
+  var TYPE = "Claude_MCP_Blocked_Object";
+
+  function matches(when, answers) {
+    return Object.keys(when).every(function (key) { return when[key].indexOf(answers[key]) !== -1; });
+  }
+
+  /** Returns { primary, modifiers } for a set of answers. */
+  function route(rules, answers) {
+    var primary = null;
+    for (var i = 0; i < rules.primary.length && !primary; i++) {
+      if (matches(rules.primary[i].when, answers)) { primary = rules.primary[i]; }
+    }
+    var modifiers = rules.modifiers.filter(function (m) {
+      return matches(m.when, answers) && !(m.add && primary && m.add === primary.path);
+    });
+    return { primary: primary, modifiers: modifiers };
+  }
+
+  /** CMDT record name: letters, digits and single underscores, starts with a letter, max 40 chars. */
+  function developerName(apiName) {
+    var name = /__$/.test(apiName) ? apiName.slice(0, -2) + "_prefix" : apiName;
+    name = name.replace(/[^A-Za-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_+|_+$/g, "");
+    if (!name || !/^[A-Za-z]/.test(name)) { name = "X_" + name; }
+    return name.slice(0, 40).replace(/_+$/, "");
+  }
+
+  function escapeXml(text) {
+    return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+
+  function rowXml(apiName, reason) {
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<CustomMetadata xmlns="http://soap.sforce.com/2006/04/metadata" ' +
+      'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">\n' +
+      "    <label>" + escapeXml(apiName.slice(0, 40)) + "</label>\n" +
+      "    <protected>false</protected>\n" +
+      "    <values>\n" +
+      "        <field>Object_API_Name__c</field>\n" +
+      '        <value xsi:type="xsd:string">' + escapeXml(apiName) + "</value>\n" +
+      "    </values>\n" +
+      "    <values>\n" +
+      "        <field>Reason__c</field>\n" +
+      '        <value xsi:type="xsd:string">' + escapeXml(reason.slice(0, 255)) + "</value>\n" +
+      "    </values>\n" +
+      "</CustomMetadata>\n";
+  }
+
+  var PREFIX_RE = /^[A-Za-z][A-Za-z0-9]{0,14}__$/;
+  var OBJECT_RE = /^(?:[A-Za-z][A-Za-z0-9]{0,14}__)?[A-Za-z](?:[A-Za-z0-9]|_(?!_))*(?:__[A-Za-z]+)?$/;
+
+  /** Checks one custom entry: an object API name (Call_Note__c, ns__Thing__c, VoiceCall) or a namespace prefix ending in __. */
+  function validateName(raw) {
+    var name = (raw || "").trim();
+    if (!name) { return { ok: false, error: "empty" }; }
+    if (name.length > 80) { return { ok: false, error: "longer than 80 characters" }; }
+    if (/__$/.test(name)) {
+      return PREFIX_RE.test(name) ? { ok: true, name: name, prefix: true }
+        : { ok: false, error: "a namespace prefix is 1-15 letters or digits, starts with a letter, and ends with __" };
+    }
+    if (!OBJECT_RE.test(name) || /_$/.test(name)) {
+      return { ok: false, error: "not an API name (letters, digits, single underscores; custom objects end in __c)" };
+    }
+    return { ok: true, name: name, prefix: false };
+  }
+
+  /** Builds the CMDT files for the selected groups plus custom names. Returns { files, errors }. */
+  function buildRows(presets, groupIds, customLines) {
+    var files = [];
+    var errors = [];
+    var seenObjects = {};
+    var seenFiles = {};
+    function add(apiName, reason) {
+      var key = apiName.toLowerCase();
+      if (seenObjects[key]) { return; }
+      seenObjects[key] = true;
+      var base = developerName(apiName);
+      var dev = base;
+      for (var n = 2; seenFiles[dev.toLowerCase()]; n++) {
+        dev = base.slice(0, 40 - String(n).length - 1) + "_" + n;
+      }
+      seenFiles[dev.toLowerCase()] = true;
+      files.push({ name: "customMetadata/" + TYPE + "." + dev + ".md-meta.xml", object: apiName, text: rowXml(apiName, reason) });
+    }
+    presets.groups.forEach(function (group) {
+      if (group.locked || groupIds.indexOf(group.id) !== -1) {
+        group.objects.forEach(function (obj) { add(obj.name, obj.reason); });
+      }
+    });
+    (customLines || []).forEach(function (line) {
+      if (!line.trim()) { return; }
+      var result = validateName(line);
+      if (!result.ok) { errors.push(line.trim() + ": " + result.error); return; }
+      add(result.name, result.prefix ? "Every object of the " + result.name + " namespace (blocked by admin)" : "Blocked by admin");
+    });
+    return { files: files, errors: errors };
+  }
+
+  // ─── Store-only ZIP writer (no compression, no library) ───
+  var CRC_TABLE = (function () {
+    var table = [];
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) { c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); }
+      table.push(c >>> 0);
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) { c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8); }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function utf8(text) { return new TextEncoder().encode(text); }
+
+  /** files: [{ name, text }] → Uint8Array of a valid .zip (UTF-8 names, stored). */
+  function zipBytes(files, when) {
+    var d = when || new Date();
+    var dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2);
+    var dosDate = ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    var chunks = [];
+    var central = [];
+    var offset = 0;
+    files.forEach(function (file) {
+      var name = utf8(file.name);
+      var data = utf8(file.text);
+      var crc = crc32(data);
+      var local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(6, 0x0800, true);
+      local.setUint16(8, 0, true); local.setUint16(10, dosTime, true); local.setUint16(12, dosDate, true);
+      local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+      local.setUint16(26, name.length, true); local.setUint16(28, 0, true);
+      chunks.push(new Uint8Array(local.buffer), name, data);
+      var cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true); cen.setUint16(8, 0x0800, true);
+      cen.setUint16(10, 0, true); cen.setUint16(12, dosTime, true); cen.setUint16(14, dosDate, true); cen.setUint32(16, crc, true);
+      cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true); cen.setUint16(28, name.length, true);
+      cen.setUint16(30, 0, true); cen.setUint16(32, 0, true); cen.setUint16(34, 0, true); cen.setUint16(36, 0, true);
+      cen.setUint32(38, 0, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), name);
+      offset += 30 + name.length + data.length;
+    });
+    var centralSize = central.reduce(function (sum, part) { return sum + part.length; }, 0);
+    var end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true); end.setUint16(4, 0, true); end.setUint16(6, 0, true);
+    end.setUint16(8, files.length, true); end.setUint16(10, files.length, true);
+    end.setUint32(12, centralSize, true); end.setUint32(16, offset, true); end.setUint16(20, 0, true);
+    var all = chunks.concat(central, [new Uint8Array(end.buffer)]);
+    var total = all.reduce(function (sum, part) { return sum + part.length; }, 0);
+    var out = new Uint8Array(total);
+    var at = 0;
+    all.forEach(function (part) { out.set(part, at); at += part.length; });
+    return out;
+  }
+
+  return { route: route, developerName: developerName, rowXml: rowXml, validateName: validateName,
+    buildRows: buildRows, crc32: crc32, zipBytes: zipBytes };
+})();
+if (typeof module !== "undefined") { module.exports = Core; }
+</script>
+
+<!-- UI -->
+<script>
+"use strict";
+(function () {
+  var REPO = "https://github.com/barakva/claude-salesforce-connect/blob/main/";
+  var PRESETS = JSON.parse(document.getElementById("presets").textContent);
+  var RULES = JSON.parse(document.getElementById("rules").textContent);
+  var app = document.getElementById("app");
+
+  var QUESTIONS = [
+    { id: "surface", title: "Where will your people use Claude?", options: [
+      ["claude_app", "claude.ai, Claude Desktop or Cowork", "Business users: sales, service, operations."],
+      ["claude_code", "Claude Code", "Admins and developers in a terminal or IDE."],
+      ["both", "Both", "Business users in the Claude app, admins in Claude Code."] ] },
+    { id: "edition", title: "Which Salesforce edition do you have?", options: [
+      ["enterprise", "Enterprise, Unlimited, Performance or Developer", "Hosted MCP servers are available."],
+      ["professional", "Professional, Essentials, Starter or Group", "No hosted MCP servers. Only Professional Edition with the API add-on can use the sf CLI."] ] },
+    { id: "access", title: "What should Claude be allowed to do in Salesforce?", options: [
+      ["read", "Read only", "Find, list, count and summarize records."],
+      ["edit", "Read and change records", "Also create and update records. A person approves each change."] ] },
+    { id: "hide", title: "Must some data stay hidden from Claude, even when the user can see it in Salesforce?",
+      hint: "For example emails, meetings, call transcripts, HR notes or files.", options: [
+      ["no", "No", "The user's own Salesforce permissions are enough."],
+      ["yes", "Yes", "Some objects must never reach Claude."] ] },
+    { id: "groups", title: "Which data must Claude never see?", type: "groups",
+      hint: "Locked items are always blocked by the code. Also always blocked: all of Chatter (feeds, messages, conversations); the history, share and tag objects of a blocked object; records that require a blocked record (file deliveries, master-detail children); and formula fields that reach blocked data. These groups are a starting point: add any other object in your org that holds communication text (for example ConversationEntry, VoiceCallRecording, OutgoingEmail, or a package's call notes)." },
+    { id: "approved", title: "Has Salesforce approved your org for “Salesforce in Claude” (the Headless 360 beta)?", options: [
+      ["yes", "Yes", ""], ["no", "No", ""], ["unknown", "I don't know", "We'll treat it as no."] ] },
+    { id: "plan", title: "Which Claude plan do you use, and what is your role?", options: [
+      ["team", "Team or Enterprise", "I am the Owner, or I can ask the Owner to add a connector."],
+      ["individual", "Free, Pro, Max or Ultra", "Individual plan: each person sets up their own connectors (Free: one custom connector)."] ] }
+  ];
+
+  var state = readHash();
+  var current = 0;
+
+  function readHash() {
+    var out = { groups: null, custom: "" };
+    location.hash.replace(/^#/, "").split("&").forEach(function (pair) {
+      if (!pair) { return; }
+      var parts = pair.split("=");
+      var key = decodeURIComponent(parts[0]);
+      var value = decodeURIComponent((parts[1] || "").replace(/\+/g, " "));
+      if (key === "groups") { out.groups = value ? value.split(",") : []; }
+      else { out[key] = value; }
+    });
+    if (!out.groups) {
+      out.groups = PRESETS.groups.filter(function (g) { return g["default"] && !g.locked; }).map(function (g) { return g.id; });
+    }
+    return out;
+  }
+
+  function writeHash() {
+    var keys = ["surface", "access", "hide", "edition", "approved", "plan"];
+    var parts = keys.filter(function (k) { return state[k]; }).map(function (k) { return k + "=" + encodeURIComponent(state[k]); });
+    if (state.hide === "yes") {
+      parts.push("groups=" + encodeURIComponent(state.groups.join(",")));
+      if (state.custom.trim()) { parts.push("custom=" + encodeURIComponent(state.custom.trim())); }
+    }
+    history.replaceState(null, "", "#" + parts.join("&"));
+  }
+
+  /** Which questions apply, given the answers so far. */
+  function visible() {
+    return QUESTIONS.filter(function (q) {
+      if (q.id === "surface") { return true; }
+      if (state.surface === "claude_code") { return false; }
+      if (q.id === "groups") { return state.hide === "yes" && state.edition !== "professional"; }
+      if (q.id === "approved") { return state.hide === "no" && state.edition !== "professional"; }
+      if (q.id === "plan") { return state.edition !== "professional"; }
+      return true;
+    });
+  }
+
+  function answered(q) { return q.type === "groups" ? true : !!state[q.id]; }
+
+  function el(tag, attrs, children) {
+    var node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") { node.textContent = attrs[k]; }
+      else if (k === "html") { node.innerHTML = attrs[k]; }
+      else if (k.slice(0, 2) === "on") { node.addEventListener(k.slice(2), attrs[k]); }
+      else { node.setAttribute(k, attrs[k]); }
+    });
+    (children || []).forEach(function (c) { if (c) { node.appendChild(typeof c === "string" ? document.createTextNode(c) : c); } });
+    return node;
+  }
+
+  /** Minimal inline markdown for trusted, built-in strings: `code`, **bold**, [text](url). */
+  function inline(text) {
+    var safe = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return safe.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+      .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2" rel="noopener noreferrer">$1</a>');
+  }
+
+  function render() {
+    var questions = visible();
+    if (current >= questions.length) { return renderResult(); }
+    var q = questions[current];
+    app.innerHTML = "";
+    app.appendChild(el("div", { "class": "progress", id: "dots", "aria-hidden": "true" }));
+    var title = el("h2", { text: q.title, id: "qtitle", tabindex: "-1" });
+    app.appendChild(title);
+    if (q.hint) { app.appendChild(el("p", { "class": "hint", text: q.hint })); }
+    if (q.type === "groups") { renderGroups(); } else { renderOptions(q); }
+    var back = el("button", { text: "Back", onclick: function () { current = Math.max(0, current - 1); render(); } });
+    if (current === 0) { back.disabled = true; }
+    var next = el("button", { "class": "primary", id: "next",
+      onclick: function () {
+        if (!validCustom()) { showCustomErrors(); document.getElementById("custom").focus(); return; }
+        if (answered(q)) { current++; writeHash(); render(); }
+      } });
+    app.appendChild(el("div", { "class": "nav" }, [back, next]));
+    updateNav(q);
+    title.focus({ preventScroll: true });
+  }
+
+  /** Updates the progress dots, the status line and the Next button without rebuilding the inputs (keeps focus). */
+  function updateNav(q) {
+    var questions = visible();
+    var dots = document.getElementById("dots");
+    dots.innerHTML = "";
+    questions.forEach(function (_, i) { dots.appendChild(el("span", { "class": i < current ? "done" : (i === current ? "now" : "") })); });
+    document.getElementById("status").textContent = "Question " + (current + 1) + " of " + questions.length;
+    var next = document.getElementById("next");
+    next.textContent = current === questions.length - 1 ? "See my path" : "Next";
+    next.disabled = !answered(q);
+  }
+
+  function renderOptions(q) {
+    var group = el("div", { role: "radiogroup", "aria-labelledby": "qtitle" });
+    q.options.forEach(function (opt) {
+      var input = el("input", { type: "radio", name: q.id, value: opt[0] });
+      if (state[q.id] === opt[0]) { input.checked = true; }
+      input.addEventListener("change", function () { state[q.id] = opt[0]; writeHash(); updateNav(q); });
+      group.appendChild(el("label", { "class": "option" }, [input, el("span", {}, [el("strong", { text: opt[1] }), opt[2] ? el("small", { text: opt[2] }) : null])]));
+    });
+    app.appendChild(group);
+  }
+
+  function renderGroups() {
+    PRESETS.groups.forEach(function (g) {
+      var input = el("input", { type: "checkbox", value: g.id });
+      if (g.locked) { input.checked = true; input.disabled = true; }
+      else if (state.groups.indexOf(g.id) !== -1) { input.checked = true; }
+      input.addEventListener("change", function () {
+        state.groups = state.groups.filter(function (id) { return id !== g.id; });
+        if (input.checked) { state.groups.push(g.id); }
+        writeHash();
+      });
+      var names = g.objects.map(function (o) { return o.name; }).concat(g.code_only || []).join(", ");
+      app.appendChild(el("label", { "class": "option" + (g.locked ? " locked" : "") }, [input,
+        el("span", {}, [el("strong", { text: g.label + (g.locked ? " (always blocked)" : "") }),
+          el("small", { text: g.help }), el("small", { html: "<code>" + names + "</code>" })])]));
+    });
+    app.appendChild(el("label", { "for": "custom" }, [el("strong", { text: "Your own objects or managed packages" })]));
+    app.appendChild(el("p", { "class": "hint", text: "One per line: an object API name (Call_Note__c, VoiceCall) or a namespace prefix ending in __ that blocks a whole package (myns__)." }));
+    var area = el("textarea", { id: "custom", spellcheck: "false", placeholder: "Call_Note__c\nmyns__", "aria-describedby": "custom-err" });
+    area.value = state.custom;
+    var err = el("div", { "class": "err", id: "custom-err", "aria-live": "polite" });
+    area.addEventListener("input", function () { state.custom = area.value; showCustomErrors(); });
+    app.appendChild(area);
+    app.appendChild(err);
+    showCustomErrors();
+  }
+
+  function customErrors() {
+    return Core.buildRows(PRESETS, state.groups, state.custom.split("\n")).errors;
+  }
+
+  function showCustomErrors() {
+    var box = document.getElementById("custom-err");
+    if (!box) { return; }
+    var errors = customErrors();
+    box.textContent = errors.length ? "Fix: " + errors.join("; ") : "";
+  }
+
+  function validCustom() { return state.hide !== "yes" || customErrors().length === 0; }
+
+  // ─── Result ───
+
+  var TITLES = {
+    "1A": "Path 1A — Official connector: Salesforce in Claude (Headless 360)",
+    "1B": "Path 1B — Official Salesforce server, added as a custom connector",
+    "2": "Path 2 — Custom connector with blocked objects",
+    "3": "Path 3 — Claude Code + the sf CLI"
+  };
+  var GUIDES = {
+    "1A": "guides/1-official-connector.md#path-1a--salesforce-in-claude-headless-360",
+    "1B": "guides/1-official-connector.md#path-1b--a-standard-salesforce-server-as-a-custom-connector",
+    "2": "guides/2-custom-connector.md",
+    "3": "guides/3-claude-code-cli.md"
+  };
+
+  function steps(path, variant, individual) {
+    var connectorPlace = individual ? "In Claude: **Customize → Connectors → Add → Add custom connector**"
+      : "As the Claude Owner: **Organization settings → Connectors → Add → Custom → Web**";
+    var ownClient = " Enter a name and the URL → **Continue** → review the detected sign-in → **Continue** → under **OAuth client** choose **Use your own OAuth client** → paste the consumer key as **Client ID** and the secret as **Client Secret** → **Add**.";
+    var activate = "**Setup → Quick Find “MCP Servers” → MCP Servers** (under Integrations → API Catalog) **→ Salesforce Servers** tab";
+    var eca = "Create an External Client App: **Setup → Quick Find “external client” → External Client App Manager → New External Client App**. Enable OAuth; callback `https://claude.ai/api/mcp/auth_callback`; scopes **Access Salesforce hosted MCP servers (mcp_api)** and **Perform requests at any time (refresh_token, offline_access)**; tick **Require Proof Key for Code Exchange (PKCE) extension for Supported Authorization Flows** and **Issue JSON Web Token (JWT)-based access tokens for named users**; require the secret for the web server and refresh token flows. **Policies** tab → **Edit**: Permitted Users = **Admin approved users are pre-authorized**, then add who may use Claude under **App Policies → Select Profiles / Select Permission Sets**; refresh token expires in 30 days or less. Copy the consumer key and secret (**Settings** tab → **OAuth Settings** → **Consumer Key and Secret**). Allow up to 30 minutes.";
+    var tools = individual ? "Set tool permissions in your own connector settings." :
+      "In the connector's **Tools** tab, set each tool to Always allow, Needs approval or Blocked (org-wide).";
+    var flex = "Check costs: hosted MCP servers may use **Flex Credits** and count against your daily API limit.";
+    var url = function (server) {
+      return "`https://api.salesforce.com/platform/mcp/v1/d/<MyDomain>/" + server + "` (sandbox: `…/v1/d/<MyDomain>--<SandboxName>/sandbox/" + server + "`; Developer Edition: `…/v1/d/<MyDomain>/develop/" + server + "`)";
+    };
+    if (path === "1A") {
+      return [flex,
+        "Salesforce approved your org: keep the acceptance email, it has the setup instructions. (Orgs that are not approved yet request access through the AgentExchange form linked from Claude's help article.)",
+        "Activate **headless-360**: " + activate + " → headless-360 → **Activate**. Leave every other server inactive.",
+        eca,
+        "As the Claude Owner: **Organization settings → Connectors → Salesforce (Beta)** → consumer key in **OAuth client ID**, secret in **OAuth client secret** → save.",
+        variant === "headless-360" ? "Tools tab: set `dispatch` to **Needs approval** (or Blocked for read-only)." : tools,
+        "Each user: **Customize → Connectors → Salesforce (Beta) → Connect**, then signs in with their own Salesforce user. Claude sees everything that user can see, incl. emails, tasks and notes.",
+        "Verify: ask “List 5 opportunities closing this month”, then try an update and confirm Claude asks for approval.",
+        "Rollback: remove the connector in Claude and deactivate the server in Setup."];
+    }
+    if (path === "1B") {
+      var server = variant === "sobject-mutations" ? "platform/sobject-mutations" : "platform/sobject-reads";
+      return [flex,
+        "Activate **" + (variant === "sobject-mutations" ? "SObject Mutations" : "SObject Reads") + "**: " + activate + " → server → **Activate**. Leave every other server inactive.",
+        eca,
+        connectorPlace + ". URL: " + url(server) + "." + ownClient,
+        variant === "sobject-mutations" ? "Tools tab: set `createSobjectRecord`, `updateSobjectRecord` and `updateRelatedRecord` to **Needs approval**." : tools,
+        "Each user: **Customize → Connectors → the connector → Connect**, then signs in with their own Salesforce user. Claude sees everything that user can see, incl. emails, tasks and notes.",
+        "Verify: ask “List 5 opportunities closing this month”." + (variant === "sobject-reads" ? " Then ask Claude to update one: it has no tool for that." : ""),
+        "Rollback: remove the connector in Claude and deactivate the server(s) in Setup."];
+    }
+    if (path === "2") {
+      var edit = variant === "read-write";
+      return [flex,
+        "Prepare: install the Salesforce CLI (`sf`) and Node.js LTS (`check-servers.sh` needs Node.js on your PATH). Then `git clone https://github.com/barakva/claude-salesforce-connect.git`, `cd claude-salesforce-connect/template`, and log in to a sandbox: `sf org login web --alias <sandbox-alias> --instance-url https://<MyDomain>--<SandboxName>.sandbox.my.salesforce.com`.",
+        "Download the block list below. Delete every file in `template/force-app/main/default/customMetadata/`, then copy in the files from the zip.",
+        "Deploy to a **sandbox** first: `./scripts/deploy.sh --org <sandbox-alias>" + (edit ? " --edit" : "") + "` (2 steps: Apex + block list, then the server).",
+        "Activate the custom server **" + (edit ? "Claude MCP Read Write** (`ClaudeMcpReadWrite`)" : "Claude MCP Read Only** (`ClaudeMcpReadOnly`)") + ": " + activate + " → your server (Type **Custom**) → **Activate**.",
+        "Deactivate **every** other server (standard and custom), then run `./scripts/check-servers.sh --org <sandbox-alias>` (Windows: `.\\scripts\\check-servers.ps1 -Org <sandbox-alias>`): it must say OK and print your server's URL.",
+        eca + " Under **App Policies → Select Permission Sets**, add the **Claude MCP User** permission set.",
+        "Assign the **Claude MCP User** permission set" + (edit ? " (and **Claude MCP Editor** to people who may edit)" : "") + ".",
+        connectorPlace + ". URL: the server's **Details** tab → **Authentication Details** → **Server URL** (or the `serverUrl` from `check-servers`)." + ownClient + " Remove any other Salesforce connector.",
+        edit ? "Tools tab: `query_salesforce_records` Always allow; `save_salesforce_record` **Needs approval**." : "Tools tab: `query_salesforce_records` Always allow.",
+        "Verify as a test user with `template/scripts/verify.md`. Every refusal test must pass.",
+        "Repeat in production. Kill switch: deactivate the custom server."];
+    }
+    return [
+      "Install the Salesforce CLI (`sf`) with the installer, or `npm install -g @salesforce/cli`.",
+      "Log in to a **sandbox** first: `sf org login web --alias <sandbox-alias> --instance-url https://<MyDomain>--<SandboxName>.sandbox.my.salesforce.com`.",
+      "Make the sandbox the default: `sf config set target-org <sandbox-alias> --global`.",
+      "Know the reach: Claude Code sees and can do everything the logged-in `sf` user can. With an admin login, it has admin rights. There is no block list.",
+      "Install Salesforce's official skills in Claude Code: `/plugin install salesforce-development@claude-plugins-official` (needs a recent Claude Code; see the guide).",
+      "Copy `claude-code/settings.json` to your project's `.claude/settings.json` (reads allowed, deploys and data changes denied).",
+      "Add `claude-code/CLAUDE.md.snippet` to your project's `CLAUDE.md`.",
+      "For production reads, log in a second alias as a **read-only** user, not as an admin.",
+      "Verify: ask Claude Code to count open opportunities in the sandbox; then ask it to deploy and confirm it is blocked.",
+      "Rollback: `sf org logout --target-org <alias>` and remove the settings file.",
+      "Using `@salesforce/mcp`? It reached end of life on 2026-11-02: plan your move."];
+  }
+
+  function renderResult() {
+    writeHash();
+    var answers = {};
+    visible().forEach(function (q) { if (q.type !== "groups" && state[q.id]) { answers[q.id] = state[q.id]; } });
+    if (answers.hide === "no" && answers.edition !== "professional" && !answers.approved) { answers.approved = "unknown"; }
+    var outcome = Core.route(RULES, answers);
+    var p = outcome.primary;
+    var individual = outcome.modifiers.some(function (m) { return m.note === "individual"; });
+    app.innerHTML = "";
+    document.getElementById("status").textContent = "Your recommended path is ready.";
+    if (!p) {
+      app.appendChild(el("p", { text: "No path matched these answers. Please start over." }));
+      app.appendChild(el("button", { text: "Start over", onclick: restart }));
+      return;
+    }
+    if (outcome.modifiers.some(function (m) { return m.id === "edition-business-users"; }) && answers.surface !== "claude_code") {
+      app.appendChild(el("div", { "class": "note", html: inline("**No supported path for business users on this edition.** The path below is for admins and developers in Claude Code.") }));
+    }
+    app.appendChild(el("p", { "class": "result-path", text: "Your recommended path" }));
+    var resultTitle = el("h2", { text: TITLES[p.path], tabindex: "-1" });
+    app.appendChild(resultTitle);
+    var why = el("ul", { "class": "why" }, [el("li", { text: p.why })]);
+    outcome.modifiers.forEach(function (m) { why.appendChild(el("li", { text: m.why })); });
+    app.appendChild(why);
+    if (p.path === "2") {
+      app.appendChild(el("div", { "class": "note", html: inline("**A guardrail, not a security boundary.** Users can still see blocked data in Salesforce itself, and free-text fields on allowed objects (for example Description) can still hold email or call text. See the [security notes](" + REPO + "guides/security.md).") }));
+    }
+    var sections = [{ path: p.path, variant: p.variant }];
+    outcome.modifiers.forEach(function (m) { if (m.add) { sections.push({ path: m.add, variant: "cli" }); } });
+    var markdown = [];
+    sections.forEach(function (s) {
+      var list = steps(s.path, s.variant, individual);
+      var section = el("section", {}, [el("h2", { text: (s === sections[0] ? "Checklist" : "Also: " + TITLES[s.path]) })]);
+      var ol = el("ol", { "class": "steps" });
+      list.forEach(function (line) { ol.appendChild(el("li", { html: inline(line) })); });
+      section.appendChild(ol);
+      section.appendChild(el("p", { html: inline("Full guide: [" + TITLES[s.path] + "](" + REPO + GUIDES[s.path] + ")") }));
+      app.appendChild(section);
+      markdown.push("## " + TITLES[s.path], "");
+      list.forEach(function (line, i) { markdown.push("- [ ] " + (i + 1) + ". " + line); });
+      markdown.push("", "Guide: " + REPO + GUIDES[s.path], "");
+    });
+    if (p.path === "2") { renderGenerator(p.variant); }
+    var copyMd = el("button", { text: "Copy checklist as markdown", onclick: function () { copy(markdown.join("\n"), copyMd); } });
+    resultTitle.focus({ preventScroll: false });
+    app.appendChild(el("div", { "class": "row" }, [copyMd,
+      el("button", { text: "Change answers", onclick: function () { current = 0; render(); } }),
+      el("button", { text: "Start over", onclick: restart })]));
+  }
+
+  function renderGenerator(variant) {
+    var built = Core.buildRows(PRESETS, state.groups, state.custom.split("\n"));
+    var section = el("section", {}, [el("h2", { text: "Your block list (" + built.files.length + " objects)" })]);
+    section.appendChild(el("p", { html: inline("Delete every file in `template/force-app/main/default/customMetadata/`, then copy in these. A deploy only adds or updates rows: to remove a row already in an org, delete it in Setup → Custom Metadata Types → Claude MCP Blocked Object → Manage Records. Only tick the List email, call, chat, messaging and engagement groups if your org has those objects: the deploy's Apex test fails on a row that matches no object (that also catches typos).") }));
+    var ul = el("ul", { "class": "files" });
+    built.files.forEach(function (f) {
+      var button = el("button", { text: "Copy", "aria-label": "Copy " + f.name });
+      button.addEventListener("click", function () { copy(f.text, button); });
+      ul.appendChild(el("li", {}, [el("span", { text: f.name }), button]));
+    });
+    section.appendChild(ul);
+    var howTo = "How to use these files\n\n1. Delete every file in template/force-app/main/default/customMetadata/.\n" +
+      "2. Copy the customMetadata/ files from this zip into that folder.\n3. Deploy to a sandbox: ./scripts/deploy.sh --org <sandbox-alias>" +
+      (variant === "read-write" ? " --edit" : "") + "\n4. Run template/scripts/verify.md as a test user.\n\nGenerated by " + REPO.replace("blob/main/", "") + "\n";
+    var download = el("button", { "class": "primary", text: "Download as zip", onclick: function () {
+      var bytes = Core.zipBytes(built.files.map(function (f) { return { name: f.name, text: f.text }; }).concat([{ name: "HOW-TO-USE.txt", text: howTo }]));
+      var url = URL.createObjectURL(new Blob([bytes], { type: "application/zip" }));
+      var a = el("a", { href: url, download: "claude-block-list.zip" });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    } });
+    section.appendChild(el("div", { "class": "row" }, [download]));
+    app.appendChild(section);
+  }
+
+  function copy(text, button) {
+    var done = function () { var old = button.textContent; button.textContent = "Copied"; setTimeout(function () { button.textContent = old; }, 1200); };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  }
+
+  function fallbackCopy(text) {
+    var area = el("textarea", { "class": "sr" });
+    area.value = text;
+    document.body.appendChild(area); area.select();
+    try { document.execCommand("copy"); } catch (e) { /* the user can still select the text */ }
+    area.remove();
+  }
+
+  function restart() {
+    state = { groups: PRESETS.groups.filter(function (g) { return g["default"] && !g.locked; }).map(function (g) { return g.id; }), custom: "" };
+    current = 0;
+    history.replaceState(null, "", location.pathname);
+    render();
+  }
+
+  // Resume from a shared link: go to the first unanswered question, or the result.
+  var questions = visible();
+  current = 0;
+  if (location.hash.length > 1) {
+    while (current < questions.length) {
+      var q = questions[current];
+      var done = q.type === "groups" ? /(^|&)groups=/.test(location.hash.slice(1)) : !!state[q.id];
+      if (!done) { break; }
+      current++;
+      questions = visible();
+    }
+  }
+  render();
+})();
+</script>
+</body>
+</html>

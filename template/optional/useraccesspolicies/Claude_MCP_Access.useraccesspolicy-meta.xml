@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UserAccessPolicy xmlns="http://soap.sforce.com/2006/04/metadata">
+    <booleanFilter>1 AND 2</booleanFilter>
+    <description>Example: grants Claude MCP User to active users on one profile, on create and update. Ships in Design status, so it does nothing until you review and activate it. Replace the profile target with your own (lowercase full profile name). An active policy allows at most 3 profile filters: use one policy per group of 3 profiles.</description>
+    <masterLabel>Claude MCP | Grant Access</masterLabel>
+    <order>1</order>
+    <status>Design</status>
+    <triggerType>CreateAndUpdate</triggerType>
+    <userAccessPolicyActions>
+        <action>Grant</action>
+        <target>Claude_MCP_User</target>
+        <type>PermissionSet</type>
+    </userAccessPolicyActions>
+    <userAccessPolicyFilters>
+        <operation>equals</operation>
+        <sortOrder>1</sortOrder>
+        <target>standard user</target>
+        <type>Profile</type>
+    </userAccessPolicyFilters>
+    <userAccessPolicyFilters>
+        <columnName>IsActive</columnName>
+        <operation>equalsIgnoreCase</operation>
+        <sortOrder>2</sortOrder>
+        <target>User</target>
+        <type>User</type>
+        <value>TRUE</value>
+    </userAccessPolicyFilters>
+</UserAccessPolicy>

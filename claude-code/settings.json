@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(sf org list)",
+      "Bash(sf org list metadata *)",
+      "Bash(sf org list metadata-types *)",
+      "Bash(sf data query *)",
+      "Bash(sf sobject describe *)",
+      "Bash(sf sobject list *)"
+    ],
+    "ask": [
+      "Bash(sf org display *)",
+      "Bash(sf org login *)",
+      "Bash(sf org open *)",
+      "Bash(sf project retrieve *)",
+      "Bash(sf data export *)",
+      "Bash(sf apex get log *)",
+      "Bash(sf apex list log *)"
+    ],
+    "deny": [
+      "Bash(sf project deploy *)",
+      "Bash(sf project delete *)",
+      "Bash(sf project:deploy*)",
+      "Bash(sf project:delete*)",
+      "Bash(sf data:create*)",
+      "Bash(sf data:update*)",
+      "Bash(sf data:upsert*)",
+      "Bash(sf data:delete*)",
+      "Bash(sf data:import*)",
+      "Bash(sf apex:run*)",
+      "Bash(sf api:request*)",
+      "Bash(sf org:create*)",
+      "Bash(sf org:delete*)",
+      "Bash(sf org:assign*)",
+      "Bash(sf package:install*)",
+      "Bash(sf package:uninstall*)",
+      "Bash(sf data create *)",
+      "Bash(sf data update *)",
+      "Bash(sf data upsert *)",
+      "Bash(sf data delete *)",
+      "Bash(sf data import *)",
+      "Bash(sf apex run *)",
+      "Bash(sf apex tail *)",
+      "Bash(sf api request *)",
+      "Bash(sf org create *)",
+      "Bash(sf org delete *)",
+      "Bash(sf org assign *)",
+      "Bash(sf org generate *)",
+      "Bash(sf org refresh *)",
+      "Bash(sf package install *)",
+      "Bash(sf package uninstall *)",
+      "Bash(sf agent publish *)",
+      "Bash(sf agent activate *)",
+      "Bash(sf agent deactivate *)",
+      "Bash(sf community publish *)",
+      "Bash(sfdx *)",
+      "Bash(npx @salesforce/cli *)",
+      "Bash(npx sf *)"
+    ]
+  }
+}

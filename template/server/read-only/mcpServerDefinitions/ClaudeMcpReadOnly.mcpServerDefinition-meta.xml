@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<McpServerDefinition xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Claude connector, read-only. One guarded SOQL tool that runs as the signed-in user. Objects in Claude_MCP_Blocked_Object__mdt and the code floor in ClaudeMcpQueryTool are refused.</description>
+    <masterLabel>Claude MCP Read Only</masterLabel>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ClaudeMcpQueryTool</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ClaudeMcpQueryTool</operation>
+        </apiDefinition>
+        <toolName>query_salesforce_records</toolName>
+        <toolTitle>Query Salesforce records</toolTitle>
+    </tools>
+</McpServerDefinition>

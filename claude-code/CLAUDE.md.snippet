@@ -1,0 +1,10 @@
+## Salesforce (sf CLI)
+
+- Default org: `<sandbox-alias>` (a sandbox). Run every exploratory query there.
+- Use `<prod-read-alias>` only when I ask for production data. It is logged in as a read-only user.
+- Always pass `--target-org` explicitly. Never change the default org (`sf config set target-org`).
+- Never deploy, delete, or change data or metadata without asking me first, even in a sandbox.
+  Show me the exact command and the target org, then wait.
+- Never run `sf org display --verbose` or print access tokens, passwords or auth URLs.
+- Prefer read-only commands: `sf data query`, `sf sobject describe`, `sf org list metadata`.
+- For Salesforce best practices, use the installed Salesforce skills before writing Apex, Flows or metadata.
